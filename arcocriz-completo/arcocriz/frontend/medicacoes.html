@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicações e altas | ArcoCriz — Hospital da Criança</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/botao-voltar.js" defer></script>
+  <script src="js/atalho-admin.js" defer></script>
+  <style>
+    .alta-form {
+      margin-top: 34px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+
+    .alta-aviso {
+      padding: 13px 15px;
+      border-left: 4px solid var(--pink-600);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--pink-50);
+    }
+
+    .alta-card {
+      border-left: 5px solid var(--pink-600);
+    }
+
+    .alta-data {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="site-brand">
+      <img src="logo.svg" alt="Logo ArcoCriz">
+      <div><span class="brand-name">ArcoCriz</span><span class="brand-subtitle">Hospital da Criança</span></div>
+    </div>
+    <h1 class="page-heading">Medicações prescritas</h1>
+    <p class="page-description">Consultas registradas e orientações de alta.</p>
+    <div id="listaMedicacoes" aria-live="polite"></div>
+
+    <section class="alta-form" aria-labelledby="tituloAlta">
+      <h2 id="tituloAlta">🏠 Registrar alta e medicações para casa</h2>
+      <p class="alta-aviso">
+        Preencha as medicações e orientações conforme a prescrição definida pelo profissional responsável.
+      </p>
+
+      <form id="formAlta">
+        <label for="consultaAlta">Paciente/consulta</label>
+        <select id="consultaAlta" required>
+          <option value="">Carregando consultas...</option>
+        </select>
+
+        <label for="medicacoesCasa">Medicações para casa e modo de uso</label>
+        <textarea
+          id="medicacoesCasa"
+          maxlength="5000"
+          placeholder="Registre aqui a prescrição do profissional, incluindo as instruções fornecidas."
+          required
+        ></textarea>
+
+        <label for="orientacoesAlta">Orientações para o paciente</label>
+        <textarea
+          id="orientacoesAlta"
+          maxlength="5000"
+          placeholder="Cuidados e retorno conforme orientação do profissional (opcional)."
+        ></textarea>
+
+        <button id="btnAlta" type="submit">Registrar alta</button>
+        <p id="mensagemAlta" class="mensagem" role="status"></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="tituloAltas">
+      <h2 id="tituloAltas">Altas registradas</h2>
+      <div id="listaAltas" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const listaMedicacoes = document.getElementById("listaMedicacoes");
+    const listaAltas = document.getElementById("listaAltas");
+    const consultaAlta = document.getElementById("consultaAlta");
+    const formAlta = document.getElementById("formAlta");
+    const mensagemAlta = document.getElementById("mensagemAlta");
+    const btnAlta = document.getElementById("btnAlta");
+
+    function escaparHTML(valor) {
+      return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[caractere]);
+    }
+
+    function dataFormatada(valor) {
+      const data = new Date(valor);
+      return Number.isNaN(data.getTime()) ? "Data não informada" : data.toLocaleString("pt-BR");
+    }
+
+    async function carregarDados() {
+      try {
+        const [respostaMedicacoes, respostaAltas] = await Promise.all([
+          fetch("/medicacoes"),
+          fetch("/altas")
+        ]);
+        if (!respostaMedicacoes.ok || !respostaAltas.ok) {
+          throw new Error("Não foi possível carregar medicações e altas.");
+        }
+
+        const [consultas, altas] = await Promise.all([
+          respostaMedicacoes.json(),
+          respostaAltas.json()
+        ]);
+        renderizarMedicacoes(consultas);
+        renderizarOpcoesAlta(consultas, altas);
+        renderizarAltas(altas);
+      } catch (erro) {
+        console.error(erro);
+        listaMedicacoes.innerHTML =
+          '<p class="mensagem erro">Não foi possível carregar as medicações. Tente atualizar a página.</p>';
+        consultaAlta.innerHTML = '<option value="">Consultas indisponíveis</option>';
+        listaAltas.innerHTML =
+          '<p class="mensagem erro">Não foi possível carregar as altas registradas.</p>';
+      }
+    }
+
+    function renderizarMedicacoes(consultas) {
+      listaMedicacoes.replaceChildren();
+      if (!consultas.length) {
+        listaMedicacoes.innerHTML =
+          '<p class="empty-state">Nenhuma medicação prescrita foi encontrada.</p>';
+        return;
+      }
+
+      consultas.forEach(consulta => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${escaparHTML(consulta.paciente)}</h3>
+          <p><b>Medicação no atendimento:</b> ${escaparHTML(consulta.medicacao)}</p>
+          <p><b>Diagnóstico:</b> ${escaparHTML(consulta.diagnostico || "Não informado")}</p>
+          <p><b>Observações:</b> ${escaparHTML(consulta.obs || "Nenhuma")}</p>
+          <p class="alta-data">${escaparHTML(dataFormatada(consulta.createdAt))}</p>
+        `;
+        listaMedicacoes.appendChild(card);
+      });
+    }
+
+    function renderizarOpcoesAlta(consultas, altas) {
+      const consultasComAlta = new Set(altas.map(alta => String(alta.consultaId)));
+      consultaAlta.replaceChildren();
+
+      const opcaoInicial = document.createElement("option");
+      opcaoInicial.value = "";
+      opcaoInicial.textContent = "Selecione uma consulta";
+      consultaAlta.appendChild(opcaoInicial);
+
+      consultas.forEach(consulta => {
+        const option = document.createElement("option");
+        option.value = consulta.id;
+        option.textContent = `${consulta.paciente} — ${consulta.medicacao}`;
+        option.disabled = consultasComAlta.has(String(consulta.id));
+        if (option.disabled) {
+          option.textContent += " (alta registrada)";
+        }
+        consultaAlta.appendChild(option);
+      });
+
+      if (!consultas.length) {
+        opcaoInicial.textContent = "Nenhuma consulta disponível";
+      }
+    }
+
+    function renderizarAltas(altas) {
+      listaAltas.replaceChildren();
+      if (!altas.length) {
+        listaAltas.innerHTML = '<p class="empty-state">Nenhuma alta registrada.</p>';
+        return;
+      }
+
+      [...altas].reverse().forEach(alta => {
+        const card = document.createElement("article");
+        card.className = "card alta-card";
+        card.innerHTML = `
+          <h3>${escaparHTML(alta.paciente)}</h3>
+          <p><b>Medicação do atendimento:</b> ${escaparHTML(alta.medicacaoConsultorio || "Não informada")}</p>
+          <p><b>Medicações para casa:</b></p>
+          <p>${escaparHTML(alta.medicacoesCasa).replace(/\n/g, "<br>")}</p>
+          <p><b>Orientações:</b></p>
+          <p>${escaparHTML(alta.orientacoes || "Nenhuma orientação adicional registrada.").replace(/\n/g, "<br>")}</p>
+          <p class="alta-data">Alta registrada em ${escaparHTML(dataFormatada(alta.createdAt))}</p>
+        `;
+        listaAltas.appendChild(card);
+      });
+    }
+
+    formAlta.addEventListener("submit", async event => {
+      event.preventDefault();
+      mensagemAlta.className = "mensagem";
+      mensagemAlta.textContent = "";
+      btnAlta.disabled = true;
+
+      try {
+        const resposta = await fetch("/alta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            consultaId: consultaAlta.value,
+            medicacoesCasa: document.getElementById("medicacoesCasa").value,
+            orientacoes: document.getElementById("orientacoesAlta").value
+          })
+        });
+        const dados = await resposta.json();
+        if (!resposta.ok) {
+          throw new Error(dados.erro || "Não foi possível registrar a alta.");
+        }
+
+        mensagemAlta.className = "mensagem sucesso";
+        mensagemAlta.textContent = `Alta de ${dados.paciente} registrada. Abrindo a chamada na TV...`;
+        formAlta.reset();
+        await carregarDados();
+        window.setTimeout(() => {
+          window.location.href = "tv.html";
+        }, 1200);
+      } catch (erro) {
+        console.error(erro);
+        mensagemAlta.className = "mensagem erro";
+        mensagemAlta.textContent = erro.message || "Erro ao registrar a alta.";
+      } finally {
+        btnAlta.disabled = false;
+      }
+    });
+
+    carregarDados();
+  </script>
+</body>
+</html>

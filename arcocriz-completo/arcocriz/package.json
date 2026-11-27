@@ -1,0 +1,15 @@
+{
+  "name": "arcocriz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ArcoCriz — Hospital da Criança (atendimento, triagem, médico, almoxarifado e TV de chamadas)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test backend/server.port.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.1"
+  }
+}

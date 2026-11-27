@@ -1,0 +1,2 @@
+/* Alias antigo: o CSS real fica em style.css (o caminho anterior era relativo ao CSS e não carregava). */
+@import url("style.css");

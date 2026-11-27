@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triagem | ArcoCriz — Hospital da Criança</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/botao-voltar.js" defer></script>
+<script src="js/atalho-admin.js" defer></script>
+</head>
+
+<body>
+<div class="container">
+<div class="site-brand">
+  <img src="logo.svg" alt="Logo ArcoCriz">
+  <div><span class="brand-name">ArcoCriz</span><span class="brand-subtitle">Hospital da Criança</span></div>
+</div>
+<h1 class="page-heading">Triagem infantil</h1>
+<p class="page-description">Registre os sinais e sintomas para encaminhar o atendimento.</p>
+<label for="nome">Nome do paciente</label>
+<input id="nome" placeholder="Nome" required>
+
+<label for="sintoma">Sintoma principal</label>
+<select id="sintoma">
+
+<option value="">Selecione</option>
+<option value="dor_leve">Dor leve</option>
+<option value="resfriado">Resfriado</option>
+<option value="coriza">Coriza</option>
+<option value="tosse">Tosse</option>
+<option value="febre">Febre</option>
+<option value="vomito">Vômito</option>
+<option value="diarreia">Diarreia</option>
+<option value="falta_ar_moderada">Falta de ar moderada</option>
+<option value="falta_ar_grave">Falta de ar grave</option>
+<option value="infarto">Suspeita de infarto</option>
+<option value="avc">Suspeita de AVC</option>
+<option value="convulsao">Convulsão</option>
+<option value="hemorragia">Hemorragia</option>
+
+</select>
+
+<label for="temp">Temperatura</label>
+<input
+  id="temp"
+  type="number"
+  placeholder="Temperatura em °C"
+  step="0.1"
+  min="25"
+  max="45"
+/>
+
+<label for="alergia">Alergias</label>
+<input
+  id="alergia"
+  placeholder="Alergias"
+/>
+
+<label for="observacao">Observações</label>
+<textarea
+  id="observacao"
+  placeholder="Observações"
+></textarea>
+
+<div id="resultado" role="status"></div>
+
+<button id="btnSalvar" type="button" onclick="salvar()">
+Salvar Triagem
+</button>
+
+</div>
+
+<script>
+
+function classificarRisco(sintoma, temperatura){
+
+  const vermelhos = [
+    "infarto",
+    "avc",
+    "convulsao",
+    "hemorragia",
+    "falta_ar_grave"
+  ];
+
+  const amarelos = [
+    "febre",
+    "vomito",
+    "diarreia",
+    "falta_ar_moderada"
+  ];
+
+  if (temperatura >= 39) {
+    return "vermelho";
+  }
+
+  if (vermelhos.includes(sintoma)) {
+    return "vermelho";
+  }
+
+  if (amarelos.includes(sintoma)) {
+    return "amarelo";
+  }
+
+  return "verde";
+}
+
+function salvar(){
+
+  const nome = document.getElementById("nome").value.trim();
+
+  const sintoma =
+    document.getElementById("sintoma").value;
+
+  const temperaturaCampo = document.getElementById("temp").value;
+  const temperatura = temperaturaCampo ? Number(temperaturaCampo) : null;
+
+  const alergia =
+    document.getElementById("alergia").value;
+
+  const observacao =
+    document.getElementById("observacao").value;
+
+  if (!nome || !sintoma) {
+    const resultado = document.getElementById("resultado");
+    resultado.className = "mensagem erro";
+    resultado.textContent = "Informe o nome do paciente e selecione o sintoma.";
+    return;
+  }
+
+  const risco =
+    classificarRisco(sintoma, temperatura);
+
+  const botao = document.getElementById("btnSalvar");
+  botao.disabled = true;
+
+  fetch("/triagem", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome, sintoma, temperatura, alergia, observacao, risco })
+  })
+    .then(async resposta => {
+      const dados = await resposta.json();
+      if (!resposta.ok) {
+        throw new Error(dados.erro || "Não foi possível salvar a triagem.");
+      }
+      return dados;
+    })
+    .then(data => {
+      const resultado = document.getElementById("resultado");
+      resultado.className = "mensagem sucesso";
+      resultado.textContent = `Triagem salva (${data.risco.toUpperCase()}). Abrindo a chamada na TV...`;
+      window.setTimeout(() => {
+        window.location.href = `tv.html?id=${encodeURIComponent(data.id)}`;
+      }, 1200);
+    })
+    .catch(error => {
+      console.error(error);
+      const resultado = document.getElementById("resultado");
+      resultado.className = "mensagem erro";
+      resultado.textContent = error.message || "Erro ao salvar a triagem.";
+    })
+    .finally(() => {
+      botao.disabled = false;
+    });
+}
+
+</script>
+
+<script>
+  const nomePaciente = new URLSearchParams(window.location.search).get("nome");
+  if (nomePaciente) {
+    document.getElementById("nome").value = nomePaciente;
+  }
+</script>
+
+</body>
+</html>

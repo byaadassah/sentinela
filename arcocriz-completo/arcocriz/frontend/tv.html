@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chamadas | ArcoCriz — Hospital da Criança</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/botao-voltar.js" defer></script>
+  <script src="js/atalho-admin.js" defer></script>
+  <style>
+    .tv-page {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at top left, #fff4c7, transparent 48%),
+        radial-gradient(ellipse at bottom right, #e8f2ff, transparent 45%),
+        linear-gradient(135deg, #fffdf2, #f2fbf4);
+    }
+
+    .tv-container {
+      display: grid;
+      width: min(1120px, 100%);
+      min-height: min(690px, calc(100vh - 48px));
+      grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.5fr);
+      gap: 16px;
+    }
+
+    .tv-side,
+    .tv-main {
+      display: grid;
+      gap: 16px;
+    }
+
+    .tv-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(18px, 2.5vw, 30px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(110, 49, 79, 0.09);
+      text-align: center;
+    }
+
+    .tv-title {
+      margin-bottom: 10px;
+      color: var(--pink-900);
+      font-size: clamp(0.95rem, 1.5vw, 1.3rem);
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .local-number,
+    .patient-name {
+      color: var(--pink-900);
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .patient-box {
+      min-height: 390px;
+      background: linear-gradient(145deg, white, var(--pink-50) 90%);
+      box-shadow: 0 14px 36px rgba(110, 49, 79, 0.12);
+    }
+
+    .history-box {
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    #history-list {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    #history-list li {
+      padding: 10px 12px;
+      border: 1px solid #f6e9b8;
+      border-radius: 10px;
+      color: #55536c;
+      background: var(--lilac-100);
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+    }
+
+    .tv-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--pink-900);
+      font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+      font-weight: 750;
+    }
+
+    .tv-logo img {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+    }
+
+    .tv-logo span {
+      display: grid;
+      text-align: left;
+    }
+
+    .tv-logo small {
+      color: var(--muted);
+      font-size: 0.72em;
+      font-weight: 600;
+    }
+
+    .tv-doctor-link {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--pink-900);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .tv-doctor-link:hover {
+      transform: translateY(-1px);
+      color: #fff;
+      background: var(--pink-900);
+    }
+
+    .flash {
+      animation: chamada 700ms ease-out;
+    }
+
+    @keyframes chamada {
+      50% { box-shadow: 0 0 0 12px rgba(207, 99, 151, 0.2), var(--shadow); }
+    }
+
+    @media (max-width: 720px) {
+      .tv-page {
+        padding: 16px;
+      }
+
+      .tv-container {
+        min-height: auto;
+        grid-template-columns: 1fr;
+      }
+
+      .tv-side {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .patient-box {
+        min-height: 280px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tv-side {
+        grid-template-columns: 1fr;
+      }
+
+      .patient-name {
+        font-size: clamp(1.8rem, 9vw, 3rem);
+      }
+    }
+  </style>
+</head>
+<body class="tv-page">
+  <main class="tv-container">
+    <section class="tv-side">
+      <div class="tv-box">
+        <div class="tv-title" id="local-tipo">Chamando para</div>
+        <div class="local-number" id="local-number">--</div>
+      </div>
+
+      <div class="tv-box history-box">
+        <h2 class="tv-title">Últimas chamadas</h2>
+        <ul id="history-list">
+          <li class="empty-state">Nenhuma chamada recente.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tv-main">
+      <div class="tv-box patient-box" id="patient-box">
+        <div class="tv-title">Paciente</div>
+        <div class="patient-name" id="patient-name">Aguardando chamada...</div>
+      </div>
+      <div class="tv-box">
+        <div class="tv-logo">
+          <img src="logo.svg" alt="">
+          <span><strong>ArcoCriz</strong><small>Hospital da Criança</small></span>
+        </div>
+        <p id="tv-status" aria-live="polite"></p>
+        <a class="tv-doctor-link" href="medico.html">Ir para o painel médico</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let ultimaChamadaId = null;
+    const chamadaId = new URLSearchParams(window.location.search).get("id");
+
+    async function atualizarTela() {
+      const status = document.getElementById("tv-status");
+      try {
+        const url = new URL("/tv/chamada", window.location.origin);
+        if (chamadaId) {
+          url.searchParams.set("id", chamadaId);
+        }
+        const resposta = await fetch(url);
+        if (!resposta.ok) {
+          throw new Error("Não foi possível atualizar as chamadas.");
+        }
+
+        const dados = await resposta.json();
+        const chamada = dados.chamada;
+        const historico = Array.isArray(dados.historico) ? dados.historico : [];
+
+        document.getElementById("local-tipo").textContent =
+          chamada ? "Chamando para" : "Aguardando paciente";
+        document.getElementById("local-number").textContent = chamada
+          ? [chamada.localTipo, chamada.localNumero].filter(Boolean).join(" ") || "Guichê"
+          : "--";
+        document.getElementById("patient-name").textContent =
+          chamada?.paciente || "Aguardando chamada...";
+
+        if (chamada && chamada.id !== ultimaChamadaId) {
+          ultimaChamadaId = chamada.id;
+          const painel = document.getElementById("patient-box");
+          painel.classList.remove("flash");
+          void painel.offsetWidth;
+          painel.classList.add("flash");
+        }
+
+        const lista = document.getElementById("history-list");
+        lista.replaceChildren();
+        if (!historico.length) {
+          const item = document.createElement("li");
+          item.className = "empty-state";
+          item.textContent = "Nenhuma chamada recente.";
+          lista.appendChild(item);
+        } else {
+          historico.slice(0, 5).forEach(itemHistorico => {
+            const item = document.createElement("li");
+            const local = itemHistorico.localTipo
+              ? `${itemHistorico.localTipo} ${itemHistorico.localNumero || ""}`.trim()
+              : "Guichê";
+            item.textContent = `${local} — ${itemHistorico.paciente || "Paciente"}`;
+            lista.appendChild(item);
+          });
+        }
+        status.textContent = "";
+      } catch (erro) {
+        console.error(erro);
+        status.textContent = "Falha ao atualizar a tela. Tentando novamente...";
+      }
+    }
+
+    atualizarTela();
+    setInterval(atualizarTela, 2000);
+  </script>
+</body>
+</html>

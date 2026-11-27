@@ -1,0 +1,430 @@
+{
+  "usuarios": [
+    {
+      "usuario": "triagem",
+      "senha": "1234",
+      "tipo": "triagem",
+      "id": 1776857000000
+    },
+    {
+      "usuario": "medico",
+      "senha": "1234",
+      "tipo": "medico",
+      "id": 1776857000001
+    },
+    {
+      "usuario": "atendimento",
+      "senha": "1234",
+      "tipo": "atendimento",
+      "id": 1776857000002
+    },
+    {
+      "usuario": "almoxarifado",
+      "senha": "1234",
+      "tipo": "almoxarifado",
+      "id": 1776857000003
+    }
+  ],
+  "pacientes": [
+    {
+      "id": 1776871886695,
+      "nome": "enzo",
+      "cpf": "545343554",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-04-22T15:31:26.695Z"
+    },
+    {
+      "id": 1777895903949,
+      "nome": "teste08",
+      "cpf": "45345435434353",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-05-04T11:58:23.949Z"
+    },
+    {
+      "id": 1778768219883,
+      "nome": "test50",
+      "cpf": "3253545235",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-05-14T14:16:59.883Z"
+    }
+  ],
+  "triagens": [
+    {
+      "id": 1776170673545,
+      "nome": "test",
+      "risco": "verde",
+      "alergia": "teste",
+      "sintoma": "teste",
+      "temperatura": null,
+      "createdAt": "2026-04-14T12:44:33.545Z",
+      "status": "aguardando_medico",
+      "observacao": ""
+    },
+    {
+      "id": 1778595396331,
+      "nome": "teste",
+      "sintoma": "crise_ansiedade",
+      "temperatura": 39,
+      "alergia": "dorflex",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-05-12T14:16:36.331Z",
+      "observacao": ""
+    },
+    {
+      "id": 1778595502464,
+      "nome": "teste",
+      "sintoma": "dor_leve",
+      "temperatura": 37,
+      "alergia": "nao",
+      "risco": "amarelo",
+      "status": "aguardando_medico",
+      "createdAt": "2026-05-12T14:18:22.464Z",
+      "observacao": ""
+    },
+    {
+      "id": 1778596152632,
+      "nome": "teste08",
+      "sintoma": "resfriado",
+      "temperatura": 40,
+      "alergia": "nao",
+      "observacao": "teste",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-05-12T14:29:12.632Z"
+    },
+    {
+      "id": 1778674614881,
+      "nome": "teste",
+      "sintoma": "avc",
+      "temperatura": 38,
+      "alergia": "nao",
+      "observacao": "awrwarwara",
+      "risco": "amarelo",
+      "status": "aguardando_medico",
+      "createdAt": "2026-05-13T12:16:54.881Z"
+    },
+    {
+      "id": 1778768250255,
+      "nome": "teste8",
+      "sintoma": "infarto",
+      "temperatura": 37,
+      "alergia": "nao ",
+      "observacao": "teste",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-05-14T14:17:30.255Z"
+    },
+    {
+      "id": 1780405589261,
+      "nome": "teste",
+      "sintoma": "dor_leve",
+      "temperatura": 39,
+      "alergia": "testger",
+      "observacao": "tewwetewst",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-06-02T13:06:29.261Z"
+    },
+    {
+      "id": 1792668453201,
+      "nome": "luiza",
+      "sintoma": "infarto",
+      "temperatura": 39,
+      "alergia": "a homens",
+      "observacao": "coraçao",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T11:27:33.201Z"
+    },
+    {
+      "id": 1792669044651,
+      "nome": "byanca",
+      "sintoma": "resfriado",
+      "temperatura": 25,
+      "alergia": "dipirona",
+      "observacao": "a temperatura",
+      "risco": "verde",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T11:37:24.651Z"
+    },
+    {
+      "id": 1792669690500,
+      "nome": "byanca",
+      "sintoma": "coriza",
+      "temperatura": 28,
+      "alergia": "a viado",
+      "observacao": "",
+      "risco": "verde",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T11:48:10.500Z"
+    },
+    {
+      "id": 1792670206003,
+      "nome": "bbzete",
+      "sintoma": "dor_leve",
+      "temperatura": 25,
+      "alergia": "dipirona",
+      "observacao": "temperatura",
+      "risco": "verde",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T11:56:46.003Z"
+    },
+    {
+      "id": 1792670462219,
+      "nome": "ANA LUIZA LIMA DE SOUZA",
+      "sintoma": "diarreia",
+      "temperatura": 28.5,
+      "alergia": "dipiroca",
+      "observacao": "dores forte",
+      "risco": "amarelo",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T12:01:02.219Z"
+    },
+    {
+      "id": 1792670936235,
+      "nome": "DAniely",
+      "sintoma": "falta_ar_moderada",
+      "temperatura": 39,
+      "alergia": "dipirona",
+      "observacao": "usguiy",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-10-22T12:08:56.235Z"
+    },
+    {
+      "id": 1795088907130,
+      "nome": "byanca",
+      "sintoma": "dor_leve",
+      "temperatura": 25,
+      "alergia": "dipirona",
+      "observacao": "tempo",
+      "risco": "verde",
+      "status": "aguardando_medico",
+      "createdAt": "2026-11-19T11:48:27.130Z"
+    },
+    {
+      "id": 1795693118237,
+      "nome": "bya",
+      "sintoma": "coriza",
+      "temperatura": 39,
+      "alergia": "dipirona",
+      "observacao": "",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-11-26T11:38:38.237Z"
+    },
+    {
+      "id": 1795694467027,
+      "nome": "bira",
+      "sintoma": "dor_leve",
+      "temperatura": 39,
+      "alergia": "dipirona",
+      "observacao": "49 de febre",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "createdAt": "2026-11-26T12:01:07.027Z"
+    }
+  ],
+  "consultas": [
+    {
+      "id": 1778768285274,
+      "paciente": "teste8",
+      "diagnostico": "trste",
+      "medicacao": "tetetet",
+      "obs": "etetetete",
+      "createdAt": "2026-05-14T14:18:05.274Z"
+    },
+    {
+      "id": 1778769363544,
+      "paciente": "teste8",
+      "diagnostico": "",
+      "medicacao": "",
+      "obs": "",
+      "createdAt": "2026-05-14T14:36:03.544Z"
+    },
+    {
+      "id": 1780917834569,
+      "paciente": "teste",
+      "diagnostico": "etgw",
+      "medicacao": "wetwert",
+      "obs": "wetewt",
+      "createdAt": "2026-06-08T11:23:54.569Z"
+    },
+    {
+      "id": 1781007993318,
+      "paciente": "testee444",
+      "diagnostico": "ewrwewer",
+      "medicacao": "Amoxicilina",
+      "obs": "gergefregreggerg",
+      "createdAt": "2026-06-09T12:26:33.318Z"
+    },
+    {
+      "id": 1781009371706,
+      "paciente": "Emily",
+      "diagnostico": "dfhdfhfhsf",
+      "medicacao": "Amoxicilina",
+      "obs": "dfhdfhdfhdfs",
+      "createdAt": "2026-06-09T12:49:31.706Z"
+    },
+    {
+      "id": 1786101715816,
+      "paciente": "teste",
+      "diagnostico": "dor na cabeça",
+      "medicacao": "Dipirona",
+      "obs": "para casa 200 gotas de dipirona",
+      "createdAt": "2026-08-07T11:21:55.816Z"
+    },
+    {
+      "id": 1792668128875,
+      "paciente": "teste08",
+      "diagnostico": "dor de cabeça",
+      "medicacao": "Paracetamol",
+      "obs": "teste",
+      "createdAt": "2026-10-22T11:22:08.875Z"
+    },
+    {
+      "id": 1792669080642,
+      "paciente": "teste08",
+      "diagnostico": "gripe",
+      "medicacao": "Amoxicilina",
+      "obs": "teste",
+      "createdAt": "2026-10-22T11:38:00.642Z"
+    },
+    {
+      "id": 1792670527122,
+      "paciente": "ANA LUIZA LIMA DE SOUZA",
+      "diagnostico": "dor abdominal",
+      "medicacao": "Loratadina",
+      "obs": "dores forte",
+      "createdAt": "2026-10-22T12:02:07.122Z"
+    },
+    {
+      "id": 1792670977018,
+      "paciente": "DAniely",
+      "diagnostico": "avc",
+      "medicacao": "Omeprazol",
+      "obs": "usguiy",
+      "createdAt": "2026-10-22T12:09:37.018Z"
+    },
+    {
+      "id": 1795088962742,
+      "paciente": "byanca",
+      "diagnostico": "avc",
+      "medicacao": "Ibuprofeno",
+      "obs": "",
+      "createdAt": "2026-11-19T11:49:22.742Z"
+    },
+    {
+      "id": 1795693169956,
+      "paciente": "byanca",
+      "diagnostico": "febre",
+      "medicacao": "Paracetamol",
+      "obs": "a temperatura",
+      "createdAt": "2026-11-26T11:39:29.956Z"
+    },
+    {
+      "id": 1795693788098,
+      "paciente": "bya",
+      "diagnostico": "febre",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "createdAt": "2026-11-26T11:49:48.098Z"
+    },
+    {
+      "id": 1795694295714,
+      "paciente": "teste",
+      "diagnostico": "nn sei",
+      "medicacao": "Ibuprofeno",
+      "obs": "tewwetewst",
+      "createdAt": "2026-11-26T11:58:15.714Z"
+    },
+    {
+      "id": 1795694497755,
+      "paciente": "bira",
+      "diagnostico": "",
+      "medicacao": "Ibuprofeno",
+      "obs": "49 de febre",
+      "createdAt": "2026-11-26T12:01:37.755Z"
+    },
+    {
+      "id": 1795694743699,
+      "paciente": "test",
+      "diagnostico": "bla bla",
+      "medicacao": "Azitromicina",
+      "obs": "df ",
+      "createdAt": "2026-11-26T12:05:43.699Z"
+    },
+    {
+      "id": 1795695234137,
+      "paciente": "teste",
+      "diagnostico": "jhdiwe",
+      "medicacao": "Paracetamol",
+      "obs": "ud9ow",
+      "createdAt": "2026-11-26T12:13:54.137Z"
+    },
+    {
+      "id": 1795695551682,
+      "paciente": "byanca",
+      "diagnostico": "febre",
+      "medicacao": "Amoxicilina",
+      "obs": "a temperatura",
+      "createdAt": "2026-11-26T12:19:11.682Z"
+    },
+    {
+      "id": 1795793824659,
+      "paciente": "test",
+      "diagnostico": " egth34fd",
+      "medicacao": "Ibuprofeno",
+      "obs": "",
+      "createdAt": "2026-11-27T15:37:04.659Z"
+    }
+  ],
+  "estoque": [
+    {
+      "id": "1795793979386",
+      "nome": "paracetamol",
+      "quantidade": 10,
+      "unidade": "comprimidos",
+      "categoria": "Analgésico/Antipirético",
+      "createdAt": "2026-11-27T15:39:39.386Z"
+    }
+  ],
+  "historico_estoque": [
+    {
+      "id": "1795793979386-entrada",
+      "medicamentoId": "1795793979386",
+      "nome": "paracetamol",
+      "quantidade": 10,
+      "observacao": "Cadastro inicial",
+      "createdAt": "2026-11-27T15:39:39.386Z"
+    }
+  ],
+  "tv_chamada": null,
+  "tv_historico": [],
+  "altas": [
+    {
+      "id": 1795694338195,
+      "consultaId": 1792670527122,
+      "paciente": "ANA LUIZA LIMA DE SOUZA",
+      "diagnostico": "dor abdominal",
+      "medicacaoConsultorio": "Loratadina",
+      "medicacoesCasa": "agua",
+      "orientacoes": "55 ml",
+      "createdAt": "2026-11-26T11:58:58.195Z"
+    },
+    {
+      "id": 1795694763731,
+      "consultaId": 1795693169956,
+      "paciente": "byanca",
+      "diagnostico": "febre",
+      "medicacaoConsultorio": "Paracetamol",
+      "medicacoesCasa": "srgfjgi",
+      "orientacoes": "hfvuyfyuh",
+      "createdAt": "2026-11-26T12:06:03.731Z"
+    }
+  ]
+}

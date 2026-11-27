@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel médico | ArcoCriz — Hospital da Criança</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/botao-voltar.js" defer></script>
+<script src="js/atalho-admin.js" defer></script>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="site-brand">
+    <img src="logo.svg" alt="Logo ArcoCriz">
+    <div><span class="brand-name">ArcoCriz</span><span class="brand-subtitle">Hospital da Criança</span></div>
+  </div>
+  <h1 class="page-heading">Painel médico</h1>
+  <p class="page-description">Triagens aguardando atendimento e registro da consulta.</p>
+
+  <div id="triagens"></div>
+
+  <hr>
+
+  <h2>Consulta</h2>
+
+  <label for="paciente">Paciente</label>
+  <input id="paciente" placeholder="Paciente" readonly>
+
+  <label for="diagnostico">Diagnóstico</label>
+  <input id="diagnostico" placeholder="Diagnóstico">
+
+  <label for="medicacao">Medicação</label>
+  <select id="medicacao">
+    <option value="">Selecione a medicação</option>
+  </select>
+
+  <label for="obs">Observações</label>
+  <textarea id="obs" placeholder="Observações"></textarea>
+
+  <button onclick="salvar()">Salvar</button>
+  <p id="mensagemConsulta" class="mensagem" role="status"></p>
+
+</div>
+
+<script>
+
+let triagensCarregadas = [];
+
+function carregar() {
+  fetch("/triagens")
+    .then(r => r.json())
+    .then(data => {
+      triagensCarregadas = data;
+
+      const div = document.getElementById("triagens");
+      div.innerHTML = "";
+
+      data.forEach((t, index) => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${escaparHTML(t.nome)}</h3>
+
+            <p><b>Sintoma:</b> ${escaparHTML(t.sintoma || "Não informado")}</p>
+
+            <p><b>Temperatura:</b> ${t.temperatura ?? "Não informada"}${t.temperatura == null ? "" : "°C"}</p>
+
+            <p>
+              <span class="${["verde", "amarelo", "vermelho"].includes(t.risco) ? t.risco : "verde"}">
+                ${escaparHTML(t.risco || "verde")}
+              </span>
+            </p>
+
+            <p><b>Alergia:</b> ${escaparHTML(t.alergia || "Nenhuma")}</p>
+
+            <p><b>Observação:</b> ${escaparHTML(t.observacao || "Nenhuma")}</p>
+
+            <button onclick="selecionar(${index})">
+              Atender
+            </button>
+          </div>
+        `;
+      });
+
+      if (!data.length) {
+        div.innerHTML = '<p class="empty-state">Nenhuma triagem aguardando atendimento.</p>';
+      }
+    })
+    .catch(error => {
+      console.error(error);
+      document.getElementById("triagens").innerHTML =
+        '<p class="mensagem erro">Não foi possível carregar as triagens.</p>';
+    });
+}
+
+function escaparHTML(valor) {
+  return String(valor).replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caractere]);
+}
+
+function selecionar(index) {
+  const t = triagensCarregadas[index];
+
+  document.getElementById("paciente").value = t.nome;
+  document.getElementById("obs").value = t.observacao || "";
+
+  if (t.alergia && t.alergia !== "Nenhuma") {
+    alert("⚠️ Paciente possui alergia: " + t.alergia);
+  }
+}
+
+function carregarMedicacoes() {
+  fetch("/lista-medicacoes")
+    .then(r => r.json())
+    .then(data => {
+      const select = document.getElementById("medicacao");
+
+      select.innerHTML = `
+        <option value="">Selecione a medicação</option>
+      `;
+
+      data.forEach(med => {
+        const option = document.createElement("option");
+        option.value = med;
+        option.textContent = med;
+        select.appendChild(option);
+      });
+    })
+    .catch(error => {
+      console.error(error);
+      document.getElementById("medicacao").innerHTML =
+        '<option value="">Erro ao carregar medicações</option>';
+    });
+}
+
+function salvar() {
+  const paciente = document.getElementById("paciente").value;
+  const diagnostico = document.getElementById("diagnostico").value;
+  const medicacao = document.getElementById("medicacao").value;
+  const obs = document.getElementById("obs").value;
+
+  if (!paciente) {
+    alert("Selecione um paciente clicando em Atender.");
+    return;
+  }
+
+  if (!medicacao) {
+    alert("Selecione uma medicação.");
+    return;
+  }
+
+  fetch("/consulta", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      paciente,
+      diagnostico,
+      medicacao,
+      obs
+    })
+  })
+  .then(async resposta => {
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível salvar a consulta.");
+    }
+    const mensagem = document.getElementById("mensagemConsulta");
+    mensagem.className = "mensagem sucesso";
+    mensagem.textContent = "Consulta salva. Abrindo as medicações prescritas...";
+    window.setTimeout(() => {
+      window.location.href = "medicacoes.html";
+    }, 1200);
+  })
+  .catch(error => {
+    console.error(error);
+    alert(error.message || "Erro ao salvar a consulta.");
+  });
+}
+
+carregar();
+carregarMedicacoes();
+
+</script>
+
+</body>
+</html>

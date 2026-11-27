@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atendimento | ArcoCriz — Hospital da Criança</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/botao-voltar.js" defer></script>
+  <script src="js/atalho-admin.js" defer></script>
+</head>
+
+<body>
+
+  <main class="container">
+    <div class="site-brand">
+      <img src="logo.svg" alt="Logo ArcoCriz">
+      <div><span class="brand-name">ArcoCriz</span><span class="brand-subtitle">Hospital da Criança</span></div>
+    </div>
+    <section class="card">
+
+      <div class="header">
+        <div class="icon">🏥</div>
+        <div>
+          <h1>Atendimento</h1>
+          <p>Cadastre o paciente para iniciar a triagem.</p>
+        </div>
+      </div>
+
+      <form id="formAtendimento">
+
+        <div class="form-group">
+          <label for="nome">Nome completo</label>
+          <input
+            type="text"
+            id="nome"
+            placeholder="Digite o nome do paciente"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="cpf">CPF</label>
+          <input
+            type="text"
+            id="cpf"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            inputmode="numeric"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="tipo">Tipo de atendimento</label>
+
+          <select id="tipo" required>
+            <option value="">Selecione uma opção</option>
+            <option value="Convenio">Convênio</option>
+            <option value="Particular">Particular</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="foto">Foto do paciente</label>
+
+          <div class="file-box">
+            <input
+              type="file"
+              id="foto"
+              accept="image/*"
+            >
+
+            <span id="fileName">
+              📷 Selecionar foto
+            </span>
+          </div>
+
+          <img id="preview" class="preview" alt="Pré-visualização">
+        </div>
+
+        <button type="submit" id="btnCadastrar">
+          <span id="btnText">Cadastrar paciente</span>
+          <span id="loading" class="loading"></span>
+        </button>
+
+        <div id="mensagem" class="mensagem"></div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+  <script>
+    const form = document.getElementById("formAtendimento");
+    const nome = document.getElementById("nome");
+    const cpf = document.getElementById("cpf");
+    const tipo = document.getElementById("tipo");
+    const foto = document.getElementById("foto");
+    const fileName = document.getElementById("fileName");
+    const preview = document.getElementById("preview");
+    const mensagem = document.getElementById("mensagem");
+    const btnCadastrar = document.getElementById("btnCadastrar");
+    const btnText = document.getElementById("btnText");
+    const loading = document.getElementById("loading");
+
+    // Formatação do CPF
+    cpf.addEventListener("input", function () {
+      let valor = cpf.value.replace(/\D/g, "");
+
+      valor = valor.substring(0, 11);
+
+      if (valor.length > 9) {
+        valor = valor.replace(
+          /^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/,
+          "$1.$2.$3-$4"
+        );
+      } else if (valor.length > 6) {
+        valor = valor.replace(
+          /^(\d{3})(\d{3})(\d{0,3}).*/,
+          "$1.$2.$3"
+        );
+      } else if (valor.length > 3) {
+        valor = valor.replace(
+          /^(\d{3})(\d{0,3}).*/,
+          "$1.$2"
+        );
+      }
+
+      cpf.value = valor;
+    });
+
+    // Seleção da foto
+    foto.addEventListener("change", function () {
+      const arquivo = foto.files[0];
+
+      if (!arquivo) {
+        fileName.textContent = "📷 Selecionar foto";
+        preview.style.display = "none";
+        return;
+      }
+
+      fileName.textContent = "📷 " + arquivo.name;
+
+      const leitor = new FileReader();
+
+      leitor.onload = function (e) {
+        preview.src = e.target.result;
+        preview.style.display = "block";
+      };
+
+      leitor.readAsDataURL(arquivo);
+    });
+
+    function mostrarMensagem(texto, tipoMensagem) {
+      mensagem.textContent = texto;
+      mensagem.className = "mensagem " + tipoMensagem;
+    }
+
+    // Envio do formulário
+    form.addEventListener("submit", async function (event) {
+
+      event.preventDefault();
+
+      mensagem.className = "mensagem";
+      mensagem.textContent = "";
+
+      const nomeValor = nome.value.trim();
+      const cpfValor = cpf.value.replace(/\D/g, "");
+
+      if (nomeValor.length < 3) {
+        mostrarMensagem("Digite o nome completo do paciente.", "erro");
+        nome.focus();
+        return;
+      }
+
+      if (cpfValor.length !== 11) {
+        mostrarMensagem("Digite um CPF válido.", "erro");
+        cpf.focus();
+        return;
+      }
+
+      if (!tipo.value) {
+        mostrarMensagem("Selecione o tipo de atendimento.", "erro");
+        tipo.focus();
+        return;
+      }
+
+      btnCadastrar.disabled = true;
+      btnText.textContent = "Enviando...";
+      loading.style.display = "inline-block";
+
+      try {
+
+        const resposta = await fetch(
+          "/atendimento",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              nome: nomeValor,
+              cpf: cpfValor,
+              tipo: tipo.value
+            })
+          }
+        );
+
+        if (!resposta.ok) {
+          throw new Error("Erro ao cadastrar paciente.");
+        }
+
+        mostrarMensagem(
+          "✓ Cadastro concluído. Abrindo a triagem...",
+          "sucesso"
+        );
+        window.setTimeout(() => {
+          window.location.href = `triagem.html?nome=${encodeURIComponent(nomeValor)}`;
+        }, 1200);
+
+      } catch (erro) {
+
+        console.error(erro);
+
+        mostrarMensagem(
+          "Não foi possível enviar o cadastro. Verifique se o servidor está funcionando.",
+          "erro"
+        );
+
+      } finally {
+
+        btnCadastrar.disabled = false;
+        btnText.textContent = "Cadastrar paciente";
+        loading.style.display = "none";
+      }
+    });
+  </script>
+
+</body>
+</html>
